@@ -1,1 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quiz App</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #0f172a;
+      color: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .card {
+      width: 100%;
+      max-width: 520px;
+      background: #1e293b;
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    }
+    .meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 14px;
+      color: #94a3b8;
+      margin-bottom: 12px;
+    }
+    h2 { font-size: 20px; margin: 0 0 18px; line-height: 1.4; }
+    .options { display: flex; flex-direction: column; gap: 10px; }
+    button.opt {
+      width: 100%;
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid #334155;
+      background: #0f172a;
+      color: #f8fafc;
+      font-size: 15px;
+      cursor: pointer;
+    }
+    button.opt:hover:not(:disabled) { border-color: #38bdf8; }
+    button.opt.correct { background: #14532d; border-color: #22c55e; }
+    button.opt.wrong { background: #7f1d1d; border-color: #ef4444; }
+    .footer {
+      margin-top: 20px;
+      display: flex;
+      justify-content: flex-end;
+    }
+    button.primary {
+      padding: 10px 18px;
+      border-radius: 10px;
+      border: 0;
+      background: #38bdf8;
+      color: #0f172a;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .result { text-align: center; }
+    .score { font-size: 36px; font-weight: 800; color: #22c55e; margin: 12px 0; }
+  </style>
+</head>
+<body>
+  <div class="card" id="app"></div>
 
+  <script>
+    const questions = [
+      {
+        q: "Bharat ki rajdhani kya hai?",
+        options: ["Mumbai", "New Delhi", "Kolkata", "Chennai"],
+        answer: 1
+      },
+      {
+        q: "HTTP ka full form kya hai?",
+        options: [
+          "HyperText Transfer Protocol",
+          "High Transfer Text Process",
+          "Hyperlink Terminal Program",
+          "Host Transfer Type Protocol"
+        ],
+        answer: 0
+      },
+      {
+        q: "15 × 4 kitna hota hai?",
+        options: ["45", "50", "60", "75"],
+        answer: 2
+      },
+      {
+        q: "Saur mandal ka sabse bada grah kaunsa hai?",
+        options: ["Mars", "Saturn", "Jupiter", "Venus"],
+        answer: 2
+      }
+    ];
+
+    let index = 0;
+    let score = 0;
+    let answered = false;
+    const app = document.getElementById("app");
+
+    function render() {
+      if (index >= questions.length) {
+        app.innerHTML = `
+          <div class="result">
+            <h2>Quiz Complete!</h2>
+            <div class="score">${score} / ${questions.length}</div>
+            <p style="color:#94a3b8;">Dobara khelne ke liye neeche click karein.</p>
+            <div class="footer" style="justify-content:center;">
+              <button class="primary" onclick="restart()">Play Again</button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const item = questions[index];
+      app.innerHTML = `
+        <div class="meta">
+          <span>Question ${index + 1} of ${questions.length}</span>
+          <span>Score: ${score}</span>
+        </div>
+        <h2>${item.q}</h2>
+        <div class="options">
+          ${item.options
+            .map((opt, i) => `<button class="opt" onclick="selectOption(${i})">${opt}</button>`)
+            .join("")}
+        </div>
+        <div class="footer">
+          <button class="primary" id="nextBtn" onclick="nextQ()" style="display:none;">
+            ${index === questions.length - 1 ? "See Result" : "Next"}
+          </button>
+        </div>
+      `;
+    }
+
+    window.selectOption = (chosen) => {
+      if (answered) return;
+      answered = true;
+      const correctIdx = questions[index].answer;
+      const btns = document.querySelectorAll(".opt");
+
+      btns.forEach((btn, i) => {
+        btn.disabled = true;
+        if (i === correctIdx) btn.classList.add("correct");
+        if (i === chosen && chosen !== correctIdx) btn.classList.add("wrong");
+      });
+
+      if (chosen === correctIdx) score++;
+      document.getElementById("nextBtn").style.display = "inline-block";
+    };
+
+    window.nextQ = () => {
+      index++;
+      answered = false;
+      render();
+    };
+
+    window.restart = () => {
+      index = 0;
+      score = 0;
+      answered = false;
+      render();
+    };
+
+    render();
+  </script>
+</body>
+</html>
